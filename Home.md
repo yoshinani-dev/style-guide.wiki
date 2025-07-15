@@ -1,1 +1,2 @@
-Welcome to the style-guide wiki!
+# ガイドライン
+- [アーキテクチャ]("./")
