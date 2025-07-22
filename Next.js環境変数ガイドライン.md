@@ -1,5 +1,5 @@
 
-# Next.js環境変数ガイドライン
+# 環境変数ガイドライン
 
 このプロジェクトでは、環境変数の管理に [@t3-oss/env-nextjs](https://www.npmjs.com/package/@t3-oss/env-nextjs) と [valibot](https://www.npmjs.com/package/valibot) を使用しています。環境変数を追加・編集する際は、以下のルールに従ってください。
 
@@ -136,9 +136,29 @@ export const env = createEnv({
 });
 ```
 
-## 5. 設計方針
+## 5. アプリケーションでの環境変数の利用
 
-### 5.1. The Twelve-Factor App
+`env.ts`で型安全な環境変数を定義した後は、アプリケーション内のどこからでも`import { env } from '~/env'`でインポートして利用します。
+
+**`process.env`を直接参照することは避けてください。** `env`オブジェクトを通じてアクセスすることで、型安全性が保証され、環境変数の欠落や型の間違いをビルド時に検知できます。
+
+**正しい使い方:**
+```typescript
+import { env } from '~/env';
+
+const databaseUrl = env.DATABASE_URL; // 型はstring
+const featureEnabled = env.NEXT_PUBLIC_FEATURE_FLAG_ENABLED; // 型はboolean
+```
+
+**誤った使い方:**
+```typescript
+// 型安全性がなく、サーバーサイドの変数をクライアントで参照するリスクがある
+const databaseUrl = process.env.DATABASE_URL;
+```
+
+## 6. 設計方針
+
+### 6.1. The Twelve-Factor App
 [The Twelve-Factor App](https://12factor.net/ja/config) の原則に従い、環境変数の管理を行います。
 
 - **環境による分岐を避ける**: `env.NODE_ENV === "production"` のような、環境名に基づいたコードの分岐は避けてください。
@@ -156,7 +176,7 @@ if (process.env.NODE_ENV === 'production') { /* ... */ }
 if (env.IS_FOO_ENABLED) { /* ... */ }
 ```
 
-### 5.2. 環境ごとの値の管理方法
+### 6.2. 環境ごとの値の管理方法
 
 「ローカル開発環境と本番環境でデータベースの接続先を変えたい」といった場合、`NODE_ENV`による分岐ではなく、**デプロイ環境自体で値の注入を管理**します。
 
@@ -166,9 +186,9 @@ if (env.IS_FOO_ENABLED) { /* ... */ }
     -   Docker: `docker-compose.yml`の`environment`セクションや、`.env`ファイルで値を注入します。
     -   CI/CD (GitHub Actions等): パイプラインのSecretsやVariables機能を使用します。
 
-## 6. 注意点
+## 7. 注意点
 
-### 6.1. バリデーションエラー発生時の挙動
+### 7.1. バリデーションエラー発生時の挙動
 
 この仕組みの大きな利点は、**アプリケーションの起動時（例: `next dev`や`next build`の実行時）にバリデーションが実行される**ことです。
 
@@ -176,7 +196,7 @@ if (env.IS_FOO_ENABLED) { /* ... */ }
 
 これにより、「環境変数の設定ミスに気づかず、デプロイ後に特定機能が動かない」といった発見の遅れを防ぎ、早期に問題を修正できます（フェイルファスト）。
 
-### 6.2. 機密情報とプレフィックス
+### 7.2. 機密情報とプレフィックス
 
 -   **機密情報**: `STRIPE_SECRET_KEY` のような機密情報は、絶対に `client` オブジェクトに含めないでください。これらは `server` オブジェクトでのみ定義する必要があります。
 -   **プレフィックス**: クライアントサイドの変数は `NEXT_PUBLIC_` で始まっていないと、Next.jsがブラウザに公開せず、ビルド時や実行時にエラーが発生します。
