@@ -1,5 +1,5 @@
 
-# 環境変数ガイドライン
+# Next.js環境変数ガイドライン
 
 このプロジェクトでは、環境変数の管理に [@t3-oss/env-nextjs](https://www.npmjs.com/package/@t3-oss/env-nextjs) と [valibot](https://www.npmjs.com/package/valibot) を使用しています。環境変数を追加・編集する際は、以下のルールに従ってください。
 
