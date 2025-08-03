@@ -1,3 +1,8 @@
+<!--
+type: page
+draft: false
+-->
+
 ## 定期的なパッケージのバージョンアップ方法
 
 `.github/dependabot.yml`を準備します。
